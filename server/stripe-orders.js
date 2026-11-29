@@ -2,6 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { link, mkdir, open, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { products } from '../src/catalog.js'
+import { suppliersByProductId } from './suppliers.js'
 
 const productIds = new Set(products.map(({ id }) => id))
 const paidEvents = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded'])
@@ -49,7 +50,10 @@ function paidOrder(event) {
     testMode: true,
     currency: session.currency,
     amountTotal: session.amount_total,
-    items: items.map(({ id, quantity }) => ({ id, quantity })),
+    items: items.map(({ id, quantity }) => {
+      const supplier = suppliersByProductId.get(id)
+      return supplier ? { id, quantity, supplier } : { id, quantity }
+    }),
     paidAt: new Date(event.created * 1000).toISOString()
   }
 }

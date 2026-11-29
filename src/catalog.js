@@ -1,6 +1,6 @@
 export const products = [
   ['atomizer', 'travel', 'Refillable Perfume Atomizer', 'Uzpildāms smaržu izsmidzinātājs', 'Мини-атомайзер для духов'],
-  ['roller', 'daily', 'Reusable Portable Lint Roller', 'Atkārtoti lietojams apģērba rullītis', 'Многоразовый мини-ролик для одежды'],
+  ['roller', 'daily', 'Reusable Lint Roller Ball', 'Atkārtoti lietojama bumbiņa apģērba tīrīšanai', 'Многоразовый шарик для чистки одежды'],
   ['mat', 'beauty', 'Silicone Makeup Brush Cleaning Mat', 'Silikona paklājiņš grima otu tīrīšanai', 'Силиконовый коврик для очистки кистей'],
   ['jewelry', 'travel', 'Mini Travel Jewelry Organizer', 'Ceļojumu rotaslietu kārbiņa', 'Мини-органайзер для украшений'],
   ['wax', 'beauty', 'Hair Flyaway Wax Stick', 'Matu vasks nepaklausīgām šķipsnām', 'Стик для приглаживания волос'],
