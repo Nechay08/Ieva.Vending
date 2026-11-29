@@ -15,7 +15,7 @@ function checkoutOrigin(value) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const origin = checkoutOrigin(env.IEVA_CHECKOUT_ORIGIN)
+  const origin = checkoutOrigin(env.IEVA_CHECKOUT_ORIGIN || env.RENDER_EXTERNAL_URL)
   const checkout = checkoutMiddleware({ key: env.STRIPE_SECRET_KEY ?? '', origin })
   const ordersDirectory = resolve('.ieva-orders')
   const orders = stripeOrdersMiddleware({ secret: env.STRIPE_WEBHOOK_SECRET ?? '', directory: ordersDirectory })
