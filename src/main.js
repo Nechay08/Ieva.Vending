@@ -3,6 +3,10 @@ import { products, vending } from './catalog.js'
 import { copy } from './copy.js'
 import { testPrices } from './test-prices.js'
 
+// VITE_SHOP=off builds the site with the vending page only.
+const SHOP = import.meta.env.VITE_SHOP !== 'off'
+const EMAIL = 'info@ievavending.eu'
+
 const app = document.querySelector('#app')
 const panel = document.querySelector('#panel')
 const asset = (name) => import.meta.env.BASE_URL + 'images/' + name + '.webp'
@@ -38,27 +42,27 @@ const bag = Object.fromEntries(products.map(({id}) => {
   return [id, Number.isInteger(quantity) && quantity > 0 ? Math.min(quantity, 99) : 0]
 }))
 const count = () => Object.values(bag).reduce((sum, quantity) => sum + quantity, 0)
-const isVending = () => location.hash === '#vending'
+const isVending = () => !SHOP || location.hash === '#vending'
 const t = () => copy[lang]
 
 function brandLink() {
   const logo = import.meta.env.BASE_URL + 'images/ieva-logo.svg'
-  return `<a class="wordmark" href="#essentials"><img src="${logo}" alt="Ieva Vending" width="575" height="647"></a>`
+  return `<a class="wordmark" href="${SHOP ? '#essentials' : '#top'}"><img src="${logo}" alt="Ieva Vending" width="575" height="647"></a>`
 }
 
 function header() {
   const text = t()
-  return `<header class="header">
+  return `<header class="header ${SHOP ? '' : 'header-simple'}">
     ${brandLink()}
-    <nav aria-label="Ieva">
+    ${SHOP ? `<nav aria-label="Ieva">
       <a href="#essentials" ${!isVending() ? 'aria-current="page"' : ''}>Ieva Essentials</a>
       <a href="#vending" ${isVending() ? 'aria-current="page"' : ''}>Ieva Vending</a>
-    </nav>
+    </nav>` : ''}
     <div class="header-tools">
       <label class="language">${icon('globe')}<select id="language" aria-label="${text.language}">
         ${languages.map(value => `<option value="${value}" ${value === lang ? 'selected' : ''}>${value.toUpperCase()}</option>`).join('')}
       </select></label>
-      <button class="bag-trigger" data-bag aria-label="${text.bag} (${count()})">${icon('bag')}<span data-count>${count()}</span></button>
+      ${SHOP ? `<button class="bag-trigger" data-bag aria-label="${text.bag} (${count()})">${icon('bag')}<span data-count>${count()}</span></button>` : ''}
     </div>
   </header>`
 }
@@ -113,13 +117,15 @@ function vendingPage() {
 
 function footer() {
   const text = t()
-  return `<footer><div class="wrap footer-wrap"><div>${brandLink()}<div class="footer-links"><a href="#essentials">Ieva Essentials</a><a href="#vending">Ieva Vending</a></div></div>
-  <dl>${['where', 'contact', 'support'].map(key => `<div><dt>${text[key]}</dt><dd>—</dd></div>`).join('')}</dl></div></footer>`
+  return `<footer><div class="wrap footer-wrap"><div>${brandLink()}${SHOP ? '<div class="footer-links"><a href="#essentials">Ieva Essentials</a><a href="#vending">Ieva Vending</a></div>' : ''}</div>
+  <dl>${SHOP
+    ? ['where', 'contact', 'support'].map(key => `<div><dt>${text[key]}</dt><dd>—</dd></div>`).join('')
+    : `<div><dt>${text.contact}</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></div>`}</dl></div></footer>`
 }
 
 function render() {
   document.documentElement.lang = lang
-  document.title = isVending() ? 'Ieva Vending | Ieva' : 'Ieva Essentials | Ieva Vending'
+  document.title = !SHOP ? 'Ieva Vending' : isVending() ? 'Ieva Vending | Ieva' : 'Ieva Essentials | Ieva Vending'
   app.innerHTML = `${header()}<main id="main" tabindex="-1">${isVending() ? vendingPage() : essentials()}</main>${footer()}<div class="toast" role="status" aria-live="polite"></div>`
 }
 
@@ -252,28 +258,30 @@ app.addEventListener('change', ({ target }) => {
   document.querySelector('#language').focus({ preventScroll: true })
 })
 
-window.addEventListener('hashchange', () => {
+if (SHOP) window.addEventListener('hashchange', () => {
   render()
   window.scrollTo(0, 0)
   document.querySelector('main').focus({ preventScroll: true })
 })
 render()
 
-fetch(checkoutEndpoint)
-  .then(response => response.ok ? response.json() : null)
-  .then(data => {
-    checkoutEnabled = data?.enabled === true
-    if (checkoutEnabled && panel.open && activePanel === 'bag') renderPanel()
-  })
-  .catch(() => {})
+if (SHOP) {
+  fetch(checkoutEndpoint)
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      checkoutEnabled = data?.enabled === true
+      if (checkoutEnabled && panel.open && activePanel === 'bag') renderPanel()
+    })
+    .catch(() => {})
 
-const returnUrl = new URL(location.href)
-const checkoutResult = returnUrl.searchParams.get('checkout')
-if (['test-return', 'canceled'].includes(checkoutResult)) {
-  returnUrl.searchParams.delete('checkout')
-  history.replaceState(history.state, '', returnUrl)
-  const toast = document.querySelector('.toast')
-  toast.textContent = checkoutResult === 'test-return' ? t().checkoutReturn : t().checkoutCanceled
-  toast.classList.add('visible')
-  toastTimer = setTimeout(() => toast.classList.remove('visible'), 4500)
+  const returnUrl = new URL(location.href)
+  const checkoutResult = returnUrl.searchParams.get('checkout')
+  if (['test-return', 'canceled'].includes(checkoutResult)) {
+    returnUrl.searchParams.delete('checkout')
+    history.replaceState(history.state, '', returnUrl)
+    const toast = document.querySelector('.toast')
+    toast.textContent = checkoutResult === 'test-return' ? t().checkoutReturn : t().checkoutCanceled
+    toast.classList.add('visible')
+    toastTimer = setTimeout(() => toast.classList.remove('visible'), 4500)
+  }
 }

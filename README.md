@@ -13,6 +13,17 @@ npm run dev
 
 Open the URL Vite prints. For a production build, run `npm run build`.
 
+## Vending-only version and deployment
+
+`VITE_SHOP=off npm run build` builds the site with the vending page only. Without
+the variable, the site includes the Essentials shop.
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the
+vending-only version and uploads it to the hosting for ievavending.eu. It needs
+the repository secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. The FTP
+account must open directly in `public_html`. To publish the shop, set `VITE_SHOP`
+to `'on'` in that file, once prices and payments are ready.
+
 ## Content
 
 - `src/catalog.js` holds the online and vending assortments.

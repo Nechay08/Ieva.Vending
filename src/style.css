@@ -123,3 +123,5 @@ body:has(dialog[open]){overflow:hidden}
 .checkout-controls .primary:disabled{opacity:.6;cursor:wait}
 .checkout-controls [role=status]:empty{display:none}
 .checkout-controls [role=status]{margin-top:10px;color:var(--rose)}
+
+.header.header-simple{grid-template-columns:1fr auto;padding-block:0}
